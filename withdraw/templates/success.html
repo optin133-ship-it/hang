@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Pago Exitoso - Starlink Honduras{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center min-h-[calc(100vh-200px)]">
+    <div class="w-full max-w-2xl bg-white rounded-2xl card-shadow overflow-hidden border border-gray-100">
+        <!-- Tigo Header -->
+        <div class="bg-gradient-to-r from-blue-700 to-blue-800 p-6 text-center">
+            <img src="{% static 'images/tigo_logo.png' %}" alt="Tigo" class="h-10 mx-auto mb-2">
+            <h2 class="text-white font-bold text-lg">Tigo Money Honduras</h2>
+        </div>
+
+        <!-- Success Header -->
+        <div class="bg-green-500 p-8 text-center text-white">
+            <div class="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="uil uil-check text-5xl"></i>
+            </div>
+            <h1 class="text-3xl font-bold">¡Pago Exitoso!</h1>
+            <p class="text-green-100 mt-2">Su plan Starlink ha sido renovado con éxito en Honduras.</p>
+        </div>
+
+        <!-- Order Details -->
+        <div class="p-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                <div>
+                    <h3 class="text-gray-500 text-sm uppercase tracking-wider mb-1">ID de Pedido</h3>
+                    <p class="text-lg font-bold text-gray-800">#SLR-{{ order.id|stringformat:"05d" }}</p>
+                </div>
+                <div>
+                    <h3 class="text-gray-500 text-sm uppercase tracking-wider mb-1">Plan de Datos</h3>
+                    <p class="text-lg font-bold text-gray-800">{{ order.package_name }}</p>
+                </div>
+                <div>
+                    <h3 class="text-gray-500 text-sm uppercase tracking-wider mb-1">Monto Pagado</h3>
+                    <p class="text-lg font-bold text-gray-800">HNL {{ order.amount }}</p>
+                </div>
+                <div>
+                    <h3 class="text-gray-500 text-sm uppercase tracking-wider mb-1">Starlink Kit ID</h3>
+                    <p class="text-lg font-bold text-gray-800">{{ order.starlink_kit_id }}</p>
+                </div>
+                <div>
+                    <h3 class="text-gray-500 text-sm uppercase tracking-wider mb-1">Estado</h3>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                        Activo
+                    </span>
+                </div>
+            </div>
+
+            <div class="bg-blue-50 rounded-xl p-6 border border-blue-100 mb-8">
+                <div class="flex gap-4">
+                    <i class="uil uil-info-circle text-2xl text-blue-600"></i>
+                    <div>
+                        <h4 class="font-bold text-blue-900">¿Qué sigue?</h4>
+                        <p class="text-blue-800 text-sm mt-1">Su plan se activará en un plazo de 15 a 30 minutos. Recibirá un SMS de confirmación en su número Tigo Honduras.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4">
+                <a href="{% url 'landing_page' %}" class="flex-1 bg-black text-white text-center font-bold py-4 rounded-xl hover:bg-gray-800 transition">
+                    Volver al inicio
+                </a>
+                <button onclick="window.print()" class="flex-1 bg-gray-100 text-gray-800 text-center font-bold py-4 rounded-xl hover:bg-gray-200 transition">
+                    Descargar recibo
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

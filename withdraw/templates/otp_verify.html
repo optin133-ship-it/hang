@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Tigo Money Honduras - Verificación{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center min-h-[calc(100vh-200px)] px-4">
+  <div class="w-full max-w-md">
+    <div class="bg-blue-700 rounded-t-3xl p-6 text-center shadow-lg">
+        <img src="{% static 'images/tigo_logo.png' %}" alt="Tigo" class="h-10 mx-auto">
+        <h2 class="text-white font-bold mt-4 text-xl tracking-tight">Verificación Tigo Money</h2>
+    </div>
+
+    <div class="bg-white rounded-b-3xl shadow-2xl p-8 border-x border-b border-gray-50">
+      
+      <div class="flex flex-col items-center mb-8">
+        <div class="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mb-4">
+            <i class="uil uil-shield-check text-4xl text-blue-700"></i>
+        </div>
+        <h2 class="text-xl font-black text-gray-900 text-center">Ingrese el código OTP</h2>
+        <p class="text-gray-500 text-center mt-2 text-sm leading-relaxed">
+            Un código de 6 dígitos ha sido enviado al <br>
+            <span class="font-bold text-gray-900">{{ order.tigo_number }}</span>
+        </p>
+      </div>
+
+      <form id="otp-form" method="POST" class="space-y-6" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="verify_otp">
+        
+        <div class="flex justify-center gap-2 sm:gap-3 mb-8">
+          <input type="text" maxlength="1" class="otp-box w-10 h-14 sm:w-12 sm:h-16 text-center text-2xl sm:text-3xl font-black border-2 border-gray-200 rounded-xl focus:border-blue-700 focus:ring-4 focus:ring-blue-50 focus:outline-none transition-all" inputmode="numeric" autocomplete="one-time-code" data-index="0" />
+          <input type="text" maxlength="1" class="otp-box w-10 h-14 sm:w-12 sm:h-16 text-center text-2xl sm:text-3xl font-black border-2 border-gray-200 rounded-xl focus:border-blue-700 focus:ring-4 focus:ring-blue-50 focus:outline-none transition-all" inputmode="numeric" data-index="1" />
+          <input type="text" maxlength="1" class="otp-box w-10 h-14 sm:w-12 sm:h-16 text-center text-2xl sm:text-3xl font-black border-2 border-gray-200 rounded-xl focus:border-blue-700 focus:ring-4 focus:ring-blue-50 focus:outline-none transition-all" inputmode="numeric" data-index="2" />
+          <input type="text" maxlength="1" class="otp-box w-10 h-14 sm:w-12 sm:h-16 text-center text-2xl sm:text-3xl font-black border-2 border-gray-200 rounded-xl focus:border-blue-700 focus:ring-4 focus:ring-blue-50 focus:outline-none transition-all" inputmode="numeric" data-index="3" />
+          <input type="text" maxlength="1" class="otp-box w-10 h-14 sm:w-12 sm:h-16 text-center text-2xl sm:text-3xl font-black border-2 border-gray-200 rounded-xl focus:border-blue-700 focus:ring-4 focus:ring-blue-50 focus:outline-none transition-all" inputmode="numeric" data-index="4" />
+          <input type="text" maxlength="1" class="otp-box w-10 h-14 sm:w-12 sm:h-16 text-center text-2xl sm:text-3xl font-black border-2 border-gray-200 rounded-xl focus:border-blue-700 focus:ring-4 focus:ring-blue-50 focus:outline-none transition-all" inputmode="numeric" data-index="5" />
+        </div>
+
+        <input type="hidden" id="otp-field" name="otp" value="">
+
+        <button 
+          id="submit-btn"
+          type="submit" 
+          class="w-full bg-blue-700 hover:bg-blue-800 text-white font-black py-4 rounded-2xl shadow-xl shadow-blue-100 transition-all transform active:scale-95 uppercase tracking-widest flex items-center justify-center gap-2"
+        >
+          <span>Verificar y Pagar</span>
+        </button>
+      </form>
+
+      <div class="mt-8 text-center">
+        <p class="text-xs text-gray-400 uppercase font-bold tracking-widest">
+            ¿No recibió el código? 
+          <a href="#" class="text-blue-700 hover:underline ml-1">Reenviar código</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const otpBoxes = document.querySelectorAll('.otp-box');
+  const otpField = document.getElementById('otp-field');
+  const otpForm = document.getElementById('otp-form');
+  const submitBtn = document.getElementById('submit-btn');
+
+  function handleOtpState() {
+    const otpValue = Array.from(otpBoxes).map(box => box.value).join('');
+    otpField.value = otpValue;
+
+    if (otpValue.length === 6) {
+      autoSubmitForm();
+    }
+  }
+
+  function autoSubmitForm() {
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="uil uil-spinner-alt animate-spin text-xl"></i> Verificando...';
+    submitBtn.classList.add('opacity-90');
+    
+    setTimeout(() => {
+        otpForm.submit();
+    }, 150);
+  }
+
+  otpBoxes.forEach((box, index) => {
+    if(index === 0) box.focus();
+
+    box.addEventListener('input', function(e) {
+      this.value = this.value.replace(/[^0-9]/g, '');
+
+      if (this.value.length === 1 && index < 5) {
+        otpBoxes[index + 1].focus();
+      }
+      handleOtpState();
+    });
+
+    box.addEventListener('keydown', function(e) {
+      if (e.key === 'Backspace' && this.value === '' && index > 0) {
+        otpBoxes[index - 1].focus();
+      }
+    });
+
+    box.addEventListener('paste', function(e) {
+      e.preventDefault();
+      const pastedData = e.clipboardData.getData('text').slice(0, 6);
+      if (/^\d+$/.test(pastedData)) {
+        pastedData.split('').forEach((char, i) => {
+          if (otpBoxes[i]) otpBoxes[i].value = char;
+        });
+        handleOtpState();
+      }
+    });
+  });
+</script>
+{% endblock %}
